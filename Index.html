@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>クイックメモ帳</title>
+  <style>
+    /* 画面全体のデザイン */
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background-color: #f5f5f5;
+      color: #333;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    /* ステータス表示（文字数・保存状態） */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    /* メモ入力欄 */
+    textarea {
+      width: 100%;
+      height: 300px;
+      padding: 15px;
+      font-size: 1rem;
+      line-height: 1.6;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      resize: vertical;
+      background-color: #fff;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #007bff;
+    }
+
+    /* ボタン類 */
+    .buttons {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-btn {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .copy-btn:hover {
+      background-color: #0056b3;
+    }
+
+    .clear-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .clear-btn:hover {
+      background-color: #a71d2a;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>クイックメモ帳</h1>
+
+  <div class="status-bar">
+    <span id="charCount">0 文字</span>
+    <span id="saveStatus">自動保存済み</span>
+  </div>
+
+  <textarea id="memoArea" placeholder="ここにメモを入力してください..."></textarea>
+
+  <div class="buttons">
+    <button class="copy-btn" onclick="copyMemo()">全文コピー</button>
+    <button class="clear-btn" onclick="clearMemo()">すべて消去</button>
+  </div>
+
+  <script>
+    const memoArea = document.getElementById('memoArea');
+    const charCount = document.getElementById('charCount');
+    const saveStatus = document.getElementById('saveStatus');
+
+    // 1. ページを開いたときに保存されたデータを読み込む
+    window.onload = () => {
+      const savedText = localStorage.getItem('quickMemo');
+      if (savedText) {
+        memoArea.value = savedText;
+        updateCount();
+      }
+    };
+
+    // 2. 文字が入力されるたびに自動保存＆文字数更新
+    memoArea.addEventListener('input', () => {
+      localStorage.setItem('quickMemo', memoArea.value);
+      updateCount();
+      
+      saveStatus.textContent = '保存しました';
+    });
+
+    // 文字数を数える処理
+    function updateCount() {
+      charCount.textContent = `${memoArea.value.length} 文字`;
+    }
+
+    // 3. 全文コピー機能
+    function copyMemo() {
+      navigator.clipboard.writeText(memoArea.value).then(() => {
+        alert('メモをクリップボードにコピーしました！');
+      });
+    }
+
+    // 4. 全消去機能
+    function clearMemo() {
+      if (confirm('メモをすべて消去しますか？')) {
+        memoArea.value = '';
+        localStorage.removeItem('quickMemo');
+        updateCount();
+        saveStatus.textContent = '消去しました';
+      }
+    }
+  </script>
+
+</body>
+</html>
